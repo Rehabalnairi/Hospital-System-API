@@ -1,0 +1,52 @@
+
+using HospitalSystem.Repositories;
+using HospitalSystem.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace HospitalSystem
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args); //create webAPI empty template 
+
+            // Add services to the container.
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                   options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")) );
+
+            builder.Services.AddScoped<IPatientRepo,PatientRepo>();
+            builder.Services.AddScoped<IClinicRepo,ClinicRepo>();
+            builder.Services.AddScoped<IAppointmentRepo, AppointmentRepo>();
+
+            builder.Services.AddScoped<IPatientService,PatientService>();
+            builder.Services.AddScoped<IClinicService,ClinicService>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+
+            builder.Services.AddControllers();
+
+            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
+            var app = builder.Build();   //Save webAPI template 
+
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
+
+            app.UseHttpsRedirection(); //middleware
+
+            app.UseAuthorization(); //middleware
+
+
+            app.MapControllers();
+
+            app.Run();    //run webAPI template 
+        }
+    }
+}
